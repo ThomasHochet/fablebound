@@ -7,6 +7,7 @@ import (
 	"world-builder/internal/models"
 
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 type LocationService struct {
@@ -135,7 +136,14 @@ func (s *LocationService) Update(location models.Location) (*models.Location, er
 		return nil, fmt.Errorf("a location cannot be its own parent")
 	}
 
-	result := s.db.Model(&models.Location{}).Where("id = ?", location.ID).Updates(&location)
+	// Select("*") makes GORM write every column, including zero values ("" / nil),
+	// so users can clear fields. Omit keeps the primary key and nested
+	// associations out of the UPDATE. Unlike Save, this never inserts a new row.
+	result := s.db.Model(&models.Location{}).
+		Where("id = ?", location.ID).
+		Select("*").
+		Omit("id", clause.Associations).
+		Updates(&location)
 	if result.Error != nil {
 		logger.LogError("LOCATION DB:Update", result.Error)
 		return nil, result.Error

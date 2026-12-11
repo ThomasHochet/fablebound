@@ -135,3 +135,57 @@
 [24 Nov 26 10:24 CET] ERROR (RELATION DB:Update): Invalid ID: 0
 [24 Nov 26 10:24 CET] ERROR (RELATION DB:Get): record not found
 [24 Nov 26 10:24 CET] ERROR (RELATION DB:Delete): ID Not Found: 9999
+[03 Dec 26 16:48 CET] ERROR (Article:Validate): Article title cannot be empty.
+[03 Dec 26 16:48 CET] ERROR (ARTICLE DB:Delete): #999 not found
+[03 Dec 26 16:48 CET] ERROR (ARTICLE DB:Get): record not found
+[03 Dec 26 16:48 CET] ERROR (CHARACTER DB:Get): record not found
+[03 Dec 26 16:48 CET] ERROR (CHARACTER DB:Update): Invalid ID: 0
+[03 Dec 26 16:48 CET] ERROR (CHARACTER DB:Delete): Invalid ID: 0
+[03 Dec 26 16:48 CET] ERROR (CHARACTER DB:Get): record not found
+[03 Dec 26 16:48 CET] ERROR (CHARACTER DB:Delete): ID Not Found: 9999
+[03 Dec 26 16:48 CET] ERROR (FACTION DB:Get): record not found
+[03 Dec 26 16:48 CET] ERROR (FACTION DB:Update): Cannot update faction without a valid ID: 0
+[03 Dec 26 16:48 CET] ERROR (FACTION DB:Get): record not found
+[03 Dec 26 16:48 CET] ERROR (FACTION DB:Delete): ID Not Found: 9999
+[03 Dec 26 16:48 CET] ERROR (FACTION DB:Get): record not found
+[03 Dec 26 16:48 CET] ERROR (AFFILIATION DB:Update): Cannot update affiliation without a valid ID: 0
+[03 Dec 26 16:48 CET] ERROR (AFFILIATION DB:Get): record not found
+[03 Dec 26 16:48 CET] ERROR (AFFILIATION DB:Delete): ID Not Found: 9999
+[03 Dec 26 16:48 CET] ERROR (LOCATION DB:Save): Location cannot be it's own parent.
+[03 Dec 26 16:48 CET] ERROR (LOCATION DB:Get): record not found
+[03 Dec 26 16:48 CET] ERROR (LOCATION DB:Update): Invalid ID: 0
+[03 Dec 26 16:48 CET] ERROR (LOCATION DB:Update): a location cannot be its own parent
+[03 Dec 26 16:48 CET] ERROR (LOCATION DB:Update): ID Not Found: 9999
+[03 Dec 26 16:48 CET] ERROR (LOCATION DB:Get): record not found
+[03 Dec 26 16:48 CET] ERROR (LOCATION DB:Delete): ID Not Found: 9999
+[03 Dec 26 16:48 CET] ERROR (LOOKUP DB:Get): record not found
+[03 Dec 26 16:48 CET] ERROR (LOOKUP Model): Invalid category: unknown
+[03 Dec 26 16:48 CET] ERROR (LOOKUP DB:Save): Invalid category: unknown
+[03 Dec 26 16:48 CET] ERROR (LOOKUP Model): Invalid category: unknown
+[03 Dec 26 16:48 CET] ERROR (LOOKUP DB:Get): Invalid category: unknown
+[03 Dec 26 16:48 CET] ERROR (LOOKUP Model): Invalid category: unknown
+[03 Dec 26 16:48 CET] ERROR (LOOKUP DB:Get): Invalid category: unknown
+[03 Dec 26 16:48 CET] ERROR (LOOKUP Model): Invalid category: unknown
+[03 Dec 26 16:48 CET] ERROR (LOOKUP DB:Update): Invalid category: unknown
+[03 Dec 26 16:48 CET] ERROR (LOOKUP Model): Invalid category: unknown
+[03 Dec 26 16:48 CET] ERROR (LOOKUP DB:Delete): Invalid category: unknown
+[03 Dec 26 16:48 CET] ERROR (TRAIT DB:Update): No rows affected for id 9999 in category strength
+[03 Dec 26 16:48 CET] ERROR (TRAIT DB:Get): record not found
+[03 Dec 26 16:48 CET] ERROR (TRAIT MODEL): Invalid category unknown
+[03 Dec 26 16:48 CET] ERROR (TRAIT MODEL): Invalid category unknown
+[03 Dec 26 16:48 CET] ERROR (TRAIT MODEL): Invalid category unknown
+[03 Dec 26 16:48 CET] ERROR (TRAIT MODEL): Invalid category unknown
+[03 Dec 26 16:48 CET] ERROR (TRAIT MODEL): Invalid category unknown
+[03 Dec 26 16:48 CET] ERROR (LORE Cat DB:Update): Invalid ID: 0
+[03 Dec 26 16:48 CET] ERROR (LORE Cat DB:Update): Empty Label
+[03 Dec 26 16:48 CET] ERROR (LORE Cat DB:Delete): ID Not Found: 9999
+[03 Dec 26 16:48 CET] ERROR (LORE DB:Save): Invalid ID: 0
+[03 Dec 26 16:48 CET] ERROR (LORE DB:Get): record not found
+[03 Dec 26 16:48 CET] ERROR (LORE DB:Update): Invalid ID: 0
+[03 Dec 26 16:48 CET] ERROR (LORE DB:Get): record not found
+[03 Dec 26 16:48 CET] ERROR (LORE DB:Delete): lore entry #9999 not found
+[03 Dec 26 16:48 CET] ERROR (RELATION DB:Save): Self relationship forbidden.
+[03 Dec 26 16:48 CET] ERROR (RELATION DB:Get): record not found
+[03 Dec 26 16:48 CET] ERROR (RELATION DB:Update): Invalid ID: 0
+[03 Dec 26 16:48 CET] ERROR (RELATION DB:Get): record not found
+[03 Dec 26 16:48 CET] ERROR (RELATION DB:Delete): ID Not Found: 9999

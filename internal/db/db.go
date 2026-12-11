@@ -97,7 +97,7 @@ func emitDBEvent(d *gorm.DB, action string) {
 	}
 
 	// 1. Verify GORM is firing the hook
-	fmt.Printf("--> GORM Hook Fired: Action='%s', Table='%s', ID='%v'\n", action, d.Statement.Table, id)
+	// fmt.Printf("--> GORM Hook Fired: Action='%s', Table='%s', ID='%v'\n", action, d.Statement.Table, id)
 	// logger.LogInfo("DB:Hook", )
 
 	app := application.Get()

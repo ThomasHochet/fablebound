@@ -49,7 +49,7 @@
     onMount(() => {
       fetchData()
 
-      subscribe('articles', fetchData)
+      return subscribe('articles', fetchData)
     })
 </script>
 

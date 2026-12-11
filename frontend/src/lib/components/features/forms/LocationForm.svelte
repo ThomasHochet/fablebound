@@ -127,7 +127,7 @@
                         <DataSelector items={subtypeOptions} bind:value={formState.subtype} placeholder="Castle, Inn, Old farm..." labelText="Location Subtype" variant='forge' />
                     </div>
                     <div class="relative">
-                        <DataSelector items={locationOptions} bind:value={formState.parentId} placeholder="Faerûn, Baldur's gate..." labelText="Parent location" variant='forge' />
+                        <DataSelector items={locationOptions} bind:value={formState.parentId} selectOnly={true} placeholder="Faerûn, Baldur's gate..." labelText="Parent location" variant='forge' />
                     </div>
                 </div>
                 <RichEditor bind:value={formState.description} />

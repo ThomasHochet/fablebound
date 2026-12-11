@@ -7,15 +7,15 @@
   import { LookupItem, TraitItem } from "$wails/world-builder/internal/services/models";
   import { Affiliation, Character, Faction, Location, Lore, LoreCategory, Relationship } from "$wails/world-builder/internal/models/models";
   import { loadCharacterFormData } from '$lib/functions/services'
-    import Divider from "$lib/components/ui/Divider.svelte";
-    import PortraitPicker from "$lib/components/ui/PortraitPicker.svelte";
-    import MultiDataSelector from "$lib/components/ui/MultiDataSelector.svelte";
-    import { FetchAllCharactersLookup, FetchBackstoryCategory, FetchCharacter, SaveCharacter } from "$wails/world-builder/app";
-    import ParchmentTitle from "$lib/components/ui/ParchmentTitle.svelte";
-    import AnvilImpact from "@iconify-svelte/game-icons/components/a/anvil-impact.svelte";
-    import  SaveToast, { type SaveStatus } from "$lib/components/ui/SaveToast.svelte";
-    import { Window } from "@wailsio/runtime";
-    import { logError } from "$lib/logger";
+  import Divider from "$lib/components/ui/Divider.svelte";
+  import PortraitPicker from "$lib/components/ui/PortraitPicker.svelte";
+  import MultiDataSelector from "$lib/components/ui/MultiDataSelector.svelte";
+  import { FetchAllCharactersLookup, FetchBackstoryCategory, FetchCharacter, SaveCharacter } from "$wails/world-builder/app";
+  import ParchmentTitle from "$lib/components/ui/ParchmentTitle.svelte";
+  import AnvilImpact from "@iconify-svelte/game-icons/components/a/anvil-impact.svelte";
+  import  SaveToast, { type SaveStatus } from "$lib/components/ui/SaveToast.svelte";
+  import { Window } from "@wailsio/runtime";
+  import { logError } from "$lib/logger";
 
   interface RelationshipPayload {
     id?: number
@@ -85,11 +85,17 @@
   let backstoryCategory = $state<LoreCategory | null>(null)
 
   // For affiliation belonging to a faction
-  let isFactionLocked = $state(false)
+  // let isFactionLocked = $state(false)
 
   let allCharactersOmitSelf = $derived.by(() => {
     return allCharacters.filter(c => c.id !== (id ? Number(id) : 0))
   })
+
+  let affiliationFactionId = $derived(
+    affiliations.find(a => a.id === formState.affiliation_id)?.faction_id ?? null
+  )
+
+  let isFactionLocked = $derived(affiliationFactionId !== null)
 
   const mapToIds = <T>(ids: number[]) => ids.map((id) => ({ id  } as unknown as T));
 
@@ -207,26 +213,10 @@
     formState.backstories = formState.backstories.filter((_, i) => i !== index)
   }
 
+  onMount(fetchData)
+
   $effect(() => {
-    fetchData()
-
-    if (formState.affiliation_id) {
-      const selectedAffiliation = affiliations.find(a => a.id === formState.affiliation_id)
-
-      if (selectedAffiliation && selectedAffiliation.faction_id) {
-        // Affiliation belongs to a faction, lock input
-        formState.faction_id = selectedAffiliation.faction_id
-        isFactionLocked = true
-      } else {
-        // Independant affiliation, can belong to a faction
-        formState.faction_id = null
-        isFactionLocked = false
-      }
-
-    } else {
-      // Nothing selected, just in case
-      isFactionLocked = false
-    }
+    if (affiliationFactionId !== null) formState.faction_id = affiliationFactionId
   })
 </script>
 
@@ -247,45 +237,45 @@
                 <div class="absolute inset-2 border border-[#8b7355]/40 pointer-events-none z-0"></div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 relative z-10 px-2 py-1 mb-4">
                     <div class="grid grid-rows-[auto-auto]">
-                        <label for="title" class="forge-input-label">
+                        <label for="char-firstname" class="forge-input-label">
                             Firstname*
                         </label>
-                        <input type="text" name="name" class="forge-input" bind:value={formState.firstname} placeholder="Firstname" required  />
+                        <input type="text" id="char-firstname" name="firstname" class="forge-input" bind:value={formState.firstname} placeholder="Firstname" required  />
                     </div>
                     <div class="grid grid-rows-[auto-auto]">
-                        <label for="title" class="forge-input-label">
+                        <label for="char-middlename" class="forge-input-label">
                             Middlename
                         </label>
-                        <input type="text" name="name" class="forge-input" bind:value={formState.middlename} placeholder="Middlename" />
+                        <input type="text" id="char-middlename" name="middlename" class="forge-input" bind:value={formState.middlename} placeholder="Middlename" />
                     </div>
 
                     <div class="grid grid-rows-[auto-auto]">
-                        <label for="title" class="forge-input-label">
+                        <label for="char-surname" class="forge-input-label">
                             Surname*
                         </label>
-                        <input type="text" name="name" class="forge-input" bind:value={formState.surname} placeholder="Surname" required />
+                        <input type="text" id="char-surname" name="surname" class="forge-input" bind:value={formState.surname} placeholder="Surname" required />
                     </div>
                     <div class="grid grid-rows-[auto-auto]">
-                        <label for="title" class="forge-input-label">
+                        <label for="char-nickname" class="forge-input-label">
                             Nickname
                         </label>
-                        <input type="text" name="name" class="forge-input" bind:value={formState.nickname} placeholder="Nickname" />
+                        <input type="text" id="char-nickname" name="nickname" class="forge-input" bind:value={formState.nickname} placeholder="Nickname" />
                     </div>
 
                     <div class="mb-3 mt-8 col-span-2 border-b border-[#8b7355]/40 pointer-events-none z-0"></div>
 
                     <div class="grid grid-rows-[auto-auto] col-span-2">
-                        <label for="title" class="forge-input-label">
+                        <span class="forge-input-label">
                             Portrait
-                        </label>
+                        </span>
                         <PortraitPicker characterId={id} bind:currentPortrait={formState.portrait} />
                     </div>
 
                     <div class="grid grid-rows-[auto-auto]">
-                        <label for="title" class="forge-input-label">
+                        <label for="char-age" class="forge-input-label">
                             Age
                         </label>
-                        <input type="text" name="name" class="forge-input" bind:value={formState.age} placeholder="Age" />
+                        <input type="text" id="char-age" name="age" class="forge-input" bind:value={formState.age} placeholder="Age" />
                     </div>
 
                     <div class="relative">
@@ -302,9 +292,9 @@
 
 
                     <div class="grid grid-rows-[auto-auto]">
-                        <label for="title" class="forge-input-label">
+                        <span class="forge-input-label">
                             Personality & Goals
-                        </label>
+                        </span>
                         <div class="border border-[#8b7355]/40 rounded-xl">
                             <RichEditor bind:value={formState.goals} />
                         </div>
@@ -313,9 +303,9 @@
                     <div class="grid grid-rows-[auto-auto] relative">
                         <!-- <div class="absolute -left-2 top-3 bottom-3 w-px bg-[#8b7355]/40 pointer-events-none"></div> -->
 
-                        <label for="title" class="forge-input-label">
+                        <span class="forge-input-label">
                             Physical Description
-                        </label>
+                        </span>
                         <div class="border border-[#8b7355]/40 rounded-xl">
                             <RichEditor bind:value={formState.description} />
                         </div>
@@ -375,12 +365,12 @@
                                 </button>
 
                                 <div class="grid grid-rows-[auto-auto] mb-4 w-3/4">
-                                    <label class="forge-input-label">Era / Chapter Title</label>
-                                    <input type="text" class="forge-input" bind:value={backstory.title} placeholder="e.g., The Early Years" required />
+                                    <label for="backstory-title-{i}" class="forge-input-label">Era / Chapter Title</label>
+                                    <input type="text" id="backstory-title-{i}" class="forge-input" bind:value={backstory.title} placeholder="e.g., The Early Years" required />
                                 </div>
 
                                 <div class="grid grid-rows-[auto-auto]">
-                                    <label class="forge-input-label">Story</label>
+                                    <span class="forge-input-label">Story</span>
                                     <div class="border border-[#8b7355]/40 rounded-xl">
                                         <RichEditor bind:value={backstory.content} />
                                     </div>
@@ -413,13 +403,13 @@
                                 </div>
 
                                 <div class="grid grid-rows-[auto-auto] mt-4">
-                                    <label class="forge-input-label">Relationship Type</label>
-                                    <input type="text" class="forge-input" bind:value={rel.type} placeholder="Brother, Mentor, Rival..." required />
+                                    <label for="rel-type-{i}" class="forge-input-label">Relationship Type</label>
+                                    <input type="text" id="rel-type-{i}" class="forge-input" bind:value={rel.type} placeholder="Brother, Mentor, Rival..." required />
                                 </div>
 
                                 <div class="grid grid-rows-[auto-auto] col-span-2">
-                                    <label class="forge-input-label">Context / Notes</label>
-                                    <input type="text" class="forge-input" bind:value={rel.notes} placeholder="Brief details about their dynamic..." />
+                                    <label for="rel-notes-{i}" class="forge-input-label">Context / Notes</label>
+                                    <input type="text" id="rel-notes-{i}" class="forge-input" bind:value={rel.notes} placeholder="Brief details about their dynamic..." />
                                 </div>
                             </div>
                         {/each}

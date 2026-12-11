@@ -7,6 +7,7 @@ import (
 	"world-builder/internal/models"
 
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 type FactionService struct {
@@ -102,8 +103,14 @@ func (s *FactionService) UpdateFaction(faction models.Faction) (*models.Faction,
 		return nil, fmt.Errorf("Cannot update faction without a valid ID.")
 	}
 
-	result := s.db.Model(&models.Faction{}).Where("id = ?", faction.ID).Updates(&faction)
-	// result := s.db.Save(&faction)
+	// Select("*") makes GORM write every column, including zero values ("" / nil),
+	// so users can clear fields. Omit keeps the primary key and nested
+	// associations out of the UPDATE. Unlike Save, this never inserts a new row.
+	result := s.db.Model(&models.Faction{}).
+		Where("id = ?", faction.ID).
+		Select("*").
+		Omit("id", clause.Associations).
+		Updates(&faction)
 	if result.Error != nil {
 		logger.LogError("FACTION DB:Update", result.Error)
 		return nil, result.Error
@@ -190,8 +197,14 @@ func (s *FactionService) UpdateAffiliation(affiliation models.Affiliation) (*mod
 		return nil, fmt.Errorf("Cannot update affiliation without a valid ID.")
 	}
 
-	result := s.db.Model(&models.Affiliation{}).Where("id = ?", affiliation.ID).Updates(&affiliation)
-	// result := s.db.Save(&affiliation)
+	// Select("*") makes GORM write every column, including zero values ("" / nil),
+	// so users can clear fields. Omit keeps the primary key and nested
+	// associations out of the UPDATE. Unlike Save, this never inserts a new row.
+	result := s.db.Model(&models.Affiliation{}).
+		Where("id = ?", affiliation.ID).
+		Select("*").
+		Omit("id", clause.Associations).
+		Updates(&affiliation)
 	if result.Error != nil {
 		logger.LogError("AFFILIATION DB:Update", result.Error)
 		return nil, result.Error

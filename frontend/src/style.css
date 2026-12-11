@@ -184,9 +184,10 @@
     .wood-texture-bg {
         position: absolute;
         inset: 0;
-        background-color: var(--wood-base);
-        /* Applies the heavy wood grain SVG filter defined in the HTML body */
-        filter: url(#wood-grain);
+        /* Pre-rendered from the #wood-grain SVG filter (App.svelte) with rsvg-convert.
+           A live feTurbulence filter is recomputed on the CPU on every repaint in WebKitGTK;
+           a tiled image is drawn almost for free. Regenerate if --wood-base changes. */
+        background: var(--wood-base) url(assets/images/wood-grain.webp) repeat;
         z-index: 0;
         /*opacity: 0.9;*/
     }

@@ -81,7 +81,11 @@
     onMount(() => {
       fetchData()
 
-      return subscribe('affiliations', fetchData)
+      const offs = [
+        subscribe('factions', fetchData),
+        subscribe('affiliations', fetchData),
+      ]
+      return () => offs.forEach(off => off())
     })
 </script>
 

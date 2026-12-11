@@ -58,11 +58,8 @@
 
     async function handleCategoryCreate(newLabel: string) {
       try {
-        const created = await SaveLoreCategory(lore.categoryId, newLabel)
-
-        if (created)
-          loreCategories = [...loreCategories, {id: created?.id, label: created?.label}]
-        return null
+        const created = await SaveLoreCategory(0, newLabel)
+        return created?.id ?? null
       } catch(err) {
         logError("Could not create a lore category.", err)
         return null
@@ -104,6 +101,8 @@
       if (!isNaN(numId)) {
         loadLore(numId)
       }
+
+      return subscribe('lore_categories', loadLoreCategories)
     })
 </script>
 

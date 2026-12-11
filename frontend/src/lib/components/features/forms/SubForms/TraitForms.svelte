@@ -57,11 +57,14 @@
   onMount(() => {
     fetchData()
 
-    subscribe('personality_traits', fetchData)
-    subscribe('strengths', fetchData)
-    subscribe('flaws', fetchData)
-    subscribe('weaknesses', fetchData)
-    subscribe('fears', fetchData)
+    const offs = [
+      subscribe('personality_traits', fetchData),
+      subscribe('strengths', fetchData),
+      subscribe('flaws', fetchData),
+      subscribe('weaknesses', fetchData),
+      subscribe('fears', fetchData),
+    ]
+    return () => offs.forEach(off => off())
   })
 </script>
 

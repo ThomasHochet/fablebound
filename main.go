@@ -18,9 +18,9 @@ func main() {
 		log.Fatalf("Failed to initialize database: %v", err)
 	}
 
-	os.Setenv("WEBKIT_DISABLE_COMPOSITING_MODE", "0")
-	os.Setenv("WEBKIT_DISABLE_DMABUF_RENDERER", "1")
-	os.Setenv("GDK_BACKEND", "x11")
+	// os.Setenv("WEBKIT_DISABLE_COMPOSITING_MODE", "0")
+	// os.Setenv("WEBKIT_DISABLE_DMABUF_RENDERER", "1")
+	// os.Setenv("GDK_BACKEND", "x11")
 
 	// Create an instance of the app structure
 	appStruct := NewApp(database)
