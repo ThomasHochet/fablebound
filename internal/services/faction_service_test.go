@@ -2,9 +2,9 @@ package services_test
 
 import (
 	"testing"
-	"world-builder/internal/db"
 	"world-builder/internal/models"
 	"world-builder/internal/services"
+	"world-builder/internal/testutil"
 )
 
 func seedFaction(t *testing.T, svc *services.FactionService, name string) *models.Faction {
@@ -19,7 +19,7 @@ func seedFaction(t *testing.T, svc *services.FactionService, name string) *model
 // --- FACTION TESTS ---
 
 func TestFactionService_CreateAndGetFaction(t *testing.T) {
-	database := db.SetupTestDB(t)
+	database := testutil.SetupTestDB(t)
 	factionSvc := services.NewFactionService(database)
 
 	created, err := factionSvc.CreateFaction(models.Faction{Name: "Iron Guild"})
@@ -51,7 +51,7 @@ func TestFactionService_CreateAndGetFaction(t *testing.T) {
 }
 
 func TestFactionService_GetAllFactions_OrderedByName(t *testing.T) {
-	database := db.SetupTestDB(t)
+	database := testutil.SetupTestDB(t)
 	factionSvc := services.NewFactionService(database)
 
 	empty, err := factionSvc.GetAllFactions()
@@ -78,7 +78,7 @@ func TestFactionService_GetAllFactions_OrderedByName(t *testing.T) {
 }
 
 func TestFactionService_UpdateAndDeleteFaction(t *testing.T) {
-	database := db.SetupTestDB(t)
+	database := testutil.SetupTestDB(t)
 	factionSvc := services.NewFactionService(database)
 
 	if _, err := factionSvc.UpdateFaction(models.Faction{ID: 0, Name: "No ID"}); err == nil {
@@ -111,7 +111,7 @@ func TestFactionService_UpdateAndDeleteFaction(t *testing.T) {
 // --- AFFILIATION & AGGREGATE QUERY TESTS ---
 
 func TestFactionService_AffiliationCRUDAndQueries(t *testing.T) {
-	database := db.SetupTestDB(t)
+	database := testutil.SetupTestDB(t)
 	factionSvc := services.NewFactionService(database)
 
 	f1 := seedFaction(t, factionSvc, "Vanguard")
@@ -200,5 +200,61 @@ func TestFactionService_AffiliationCRUDAndQueries(t *testing.T) {
 	}
 	if err := factionSvc.DeleteAffiliation(9999); err == nil {
 		t.Error("expected error deleting non-existent affiliation, got nil")
+	}
+}
+
+// Clearing tests: setting a string to "" or a nullable foreign key to nil on update.
+// GORM's Updates(&struct) silently skips zero values, so these regress easily.
+
+func TestFactionService_UpdateFaction_ClearsDescription(t *testing.T) {
+	svc := services.NewFactionService(testutil.SetupTestDB(t))
+
+	created, err := svc.CreateFaction(models.Faction{Name: "Iron Guild", Description: "Smiths and miners"})
+	if err != nil {
+		t.Fatalf("seed failed: %v", err)
+	}
+
+	created.Description = ""
+	updated, err := svc.UpdateFaction(*created)
+	if err != nil {
+		t.Fatalf("UpdateFaction failed: %v", err)
+	}
+	if updated.Description != "" {
+		t.Errorf("expected description to be cleared, got %q", updated.Description)
+	}
+}
+
+func TestFactionService_UpdateAffiliation_ClearsFieldsAndDetachesFaction(t *testing.T) {
+	svc := services.NewFactionService(testutil.SetupTestDB(t))
+
+	faction := seedFaction(t, svc, "Iron Guild")
+	created, err := svc.CreateAffiliation(models.Affiliation{
+		Name:        "Forge Wardens",
+		Description: "Guardians of the great forge",
+		Type:        "Order",
+		FactionID:   &faction.ID,
+	})
+	if err != nil {
+		t.Fatalf("seed failed: %v", err)
+	}
+
+	created.Description = ""
+	created.Type = ""
+	created.FactionID = nil
+	created.Faction = nil
+	updated, err := svc.UpdateAffiliation(*created)
+	if err != nil {
+		t.Fatalf("UpdateAffiliation failed: %v", err)
+	}
+	if updated.Description != "" || updated.Type != "" {
+		t.Errorf("expected description and type cleared, got %q / %q", updated.Description, updated.Type)
+	}
+	if updated.FactionID != nil {
+		t.Errorf("expected faction to be detached, got faction_id=%d", *updated.FactionID)
+	}
+
+	// The faction itself must survive being detached.
+	if _, err := svc.GetFaction(faction.ID); err != nil {
+		t.Errorf("faction should still exist after detaching: %v", err)
 	}
 }

@@ -18,35 +18,7 @@ func InitDB(dbFileName string) (*gorm.DB, error) {
 		return nil, fmt.Errorf("Failed to connect to database: %w", err)
 	}
 
-	err = db.AutoMigrate(
-		// 1. Independent Lookup Tables (No foreign keys)
-		&models.Gender{},
-		&models.Race{},
-		&models.Occupation{},
-		&models.Alignment{},
-		&models.Status{},
-		&models.PersonalityTrait{},
-		&models.Strength{},
-		&models.Flaw{},
-		&models.Weakness{},
-		&models.Fear{},
-		&models.LoreCategory{},
-
-		// 2. Base Entity Tables
-		&models.Faction{},
-		&models.Location{},
-
-		// 3. Dependent Tables (Reference base entities/lookups)
-		&models.Affiliation{}, // References Faction
-		&models.Character{},   // References Gender, Race, Faction, Affiliation, etc.
-		&models.Lore{},        // References LoreCategory, Character
-
-		// 4. Intermediary / Self-Referencing Models
-		&models.Relationship{}, // References Character (Source & Target)
-
-		// 5. The Biggest page to see
-		&models.Article{},
-	)
+	err = db.AutoMigrate(AllModels()...)
 	if err != nil {
 		logger.LogError("DB:Migrate", err)
 		return nil, fmt.Errorf("Failed to auto-migrate schema: %w", err)
@@ -126,4 +98,39 @@ func SeedLoreCategories(db *gorm.DB) error {
 		}
 	}
 	return nil
+}
+
+// AllModels lists every table, in migration order (lookups first, then the
+// entities that reference them). Shared by InitDB and the test database so a
+// new model only has to be added here.
+func AllModels() []any {
+	return []any{
+		// 1. Independent Lookup Tables (No foreign keys)
+		&models.Gender{},
+		&models.Race{},
+		&models.Occupation{},
+		&models.Alignment{},
+		&models.Status{},
+		&models.PersonalityTrait{},
+		&models.Strength{},
+		&models.Flaw{},
+		&models.Weakness{},
+		&models.Fear{},
+		&models.LoreCategory{},
+
+		// 2. Base Entity Tables
+		&models.Faction{},
+		&models.Location{},
+
+		// 3. Dependent Tables (Reference base entities/lookups)
+		&models.Affiliation{}, // References Faction
+		&models.Character{},   // References Gender, Race, Faction, Affiliation, etc.
+		&models.Lore{},        // References LoreCategory, Character
+
+		// 4. Intermediary / Self-Referencing Models
+		&models.Relationship{}, // References Character (Source & Target)
+
+		// 5. The Biggest page to see
+		&models.Article{},
+	}
 }

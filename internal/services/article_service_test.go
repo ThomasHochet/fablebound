@@ -3,15 +3,15 @@ package services_test
 import (
 	"errors"
 	"testing"
-	"world-builder/internal/db"
 	"world-builder/internal/models"
 	"world-builder/internal/services"
+	"world-builder/internal/testutil"
 
 	"gorm.io/gorm"
 )
 
 func TestCreate(t *testing.T) {
-	database := db.SetupTestDB(t)
+	database := testutil.SetupTestDB(t)
 	articleService := services.NewArticleService(database)
 
 	newArticle := models.Article{
@@ -39,7 +39,7 @@ func TestCreate(t *testing.T) {
 }
 
 func TestCreate_ValidationError(t *testing.T) {
-	database := db.SetupTestDB(t)
+	database := testutil.SetupTestDB(t)
 	articleService := services.NewArticleService(database)
 
 	newArticle := models.Article{
@@ -64,7 +64,7 @@ func TestCreate_ValidationError(t *testing.T) {
 }
 
 func TestUpdate_Success(t *testing.T) {
-	database := db.SetupTestDB(t)
+	database := testutil.SetupTestDB(t)
 	articleService := services.NewArticleService(database)
 
 	newArticle := models.Article{
@@ -100,7 +100,7 @@ func TestUpdate_Success(t *testing.T) {
 }
 
 func TestUpdate_ValidationError(t *testing.T) {
-	database := db.SetupTestDB(t)
+	database := testutil.SetupTestDB(t)
 	articleService := services.NewArticleService(database)
 
 	newArticle := models.Article{
@@ -135,7 +135,7 @@ func TestUpdate_ValidationError(t *testing.T) {
 }
 
 func TestDelete_Success(t *testing.T) {
-	database := db.SetupTestDB(t)
+	database := testutil.SetupTestDB(t)
 	articleService := services.NewArticleService(database)
 
 	newArticle := models.Article{
@@ -161,7 +161,7 @@ func TestDelete_Success(t *testing.T) {
 }
 
 func TestDelete_NotFound(t *testing.T) {
-	database := db.SetupTestDB(t)
+	database := testutil.SetupTestDB(t)
 	articleService := services.NewArticleService(database)
 
 	err := articleService.Delete(999)
@@ -177,7 +177,7 @@ func TestDelete_NotFound(t *testing.T) {
 }
 
 func TestFetch_Success(t *testing.T) {
-	database := db.SetupTestDB(t)
+	database := testutil.SetupTestDB(t)
 	articleService := services.NewArticleService(database)
 
 	newArticle := models.Article{
@@ -207,7 +207,7 @@ func TestFetch_Success(t *testing.T) {
 }
 
 func TestFetch_NotFound(t *testing.T) {
-	database := db.SetupTestDB(t)
+	database := testutil.SetupTestDB(t)
 	articleService := services.NewArticleService(database)
 
 	fetched, err := articleService.GetArticle(999)
@@ -221,7 +221,7 @@ func TestFetch_NotFound(t *testing.T) {
 }
 
 func TestGetAll_Empty(t *testing.T) {
-	database := db.SetupTestDB(t)
+	database := testutil.SetupTestDB(t)
 	articleService := services.NewArticleService(database)
 
 	articles, err := articleService.GetAll()
@@ -234,7 +234,7 @@ func TestGetAll_Empty(t *testing.T) {
 }
 
 func TestGetAll_Success(t *testing.T) {
-	database := db.SetupTestDB(t)
+	database := testutil.SetupTestDB(t)
 	articleService := services.NewArticleService(database)
 
 	_, err := articleService.Create(models.Article{
@@ -267,5 +267,61 @@ func TestGetAll_Success(t *testing.T) {
 	}
 	if !titles["The Fall of Gondolin"] || !titles["Oath of Fëanor"] {
 		t.Errorf("Expected both seeded titles in result, got %+v", articles)
+	}
+}
+
+// Partial-payload tests: the forms never send created_at (nor character_id for lore).
+// Update must leave the fields it was not given untouched, and never insert.
+
+func TestArticleUpdate_PartialPayload_KeepsCreatedAt(t *testing.T) {
+	database := testutil.SetupTestDB(t)
+	svc := services.NewArticleService(database)
+
+	created, err := svc.Create(models.Article{Title: "Original", Description: "Body", Tags: "a, b"})
+	if err != nil {
+		t.Fatalf("create failed: %v", err)
+	}
+	var before models.Article
+	database.First(&before, created.ID)
+	if before.CreatedAt.IsZero() {
+		t.Fatal("precondition: CreatedAt should be set on create")
+	}
+
+	// Same shape as ArticleForm's payload: no CreatedAt/UpdatedAt. Tags cleared on purpose.
+	updated, err := svc.Update(models.Article{ID: created.ID, Title: "Edited", Description: "New body", Category: "Lore", Tags: ""})
+	if err != nil {
+		t.Fatalf("update failed: %v", err)
+	}
+
+	var after models.Article
+	database.First(&after, created.ID)
+	if !after.CreatedAt.Equal(before.CreatedAt) {
+		t.Errorf("CreatedAt changed in DB: before %v, after %v", before.CreatedAt, after.CreatedAt)
+	}
+	if !updated.CreatedAt.Equal(before.CreatedAt) {
+		t.Errorf("returned article has CreatedAt %v, want %v", updated.CreatedAt, before.CreatedAt)
+	}
+	if after.Title != "Edited" || after.Description != "New body" || after.Category != "Lore" {
+		t.Errorf("edited fields not saved: %+v", after)
+	}
+	if after.Tags != "" {
+		t.Errorf("Tags should be cleared, got %q", after.Tags)
+	}
+	if after.UpdatedAt.Before(before.UpdatedAt) {
+		t.Errorf("UpdatedAt went backwards: before %v, after %v", before.UpdatedAt, after.UpdatedAt)
+	}
+}
+
+func TestArticleUpdate_UnknownID_ReturnsErrorWithoutInserting(t *testing.T) {
+	database := testutil.SetupTestDB(t)
+	svc := services.NewArticleService(database)
+
+	if _, err := svc.Update(models.Article{ID: 4242, Title: "Ghost"}); err == nil {
+		t.Error("expected not-found error, got nil")
+	}
+	var count int64
+	database.Model(&models.Article{}).Count(&count)
+	if count != 0 {
+		t.Errorf("Update must not insert a row for an unknown ID, found %d rows", count)
 	}
 }

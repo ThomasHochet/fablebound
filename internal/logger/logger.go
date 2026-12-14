@@ -3,11 +3,30 @@ package logger
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"sync"
 	"time"
 )
 
-var logMutex sync.Mutex
+var (
+	logMutex sync.Mutex
+	// logPath is the file lines are appended to. Empty means console only:
+	// that is the case in tests, which never call SetFile, so `go test`
+	// no longer leaves .log files inside the package folders.
+	logPath string
+)
+
+// SetFile makes every log line also go to path, creating its folder if needed.
+// Called once from main.go at startup.
+func SetFile(path string) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return fmt.Errorf("cannot create log folder: %w", err)
+	}
+	logMutex.Lock()
+	logPath = path
+	logMutex.Unlock()
+	return nil
+}
 
 func Log(level string, context string, message string) {
 	logMutex.Lock()
@@ -23,7 +42,10 @@ func Log(level string, context string, message string) {
 
 	fmt.Print(logLine)
 
-	f, err := os.OpenFile("fablebound.log", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+	if logPath == "" {
+		return
+	}
+	f, err := os.OpenFile(logPath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
 	if err != nil {
 		return
 	}

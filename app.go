@@ -87,7 +87,7 @@ func (a *App) OpenReaderWindow(section string, id int64, displayTitle string) {
 }
 
 // Let's do things properly and log stuff.
-// LogError writes an error message to a local fablebound.log file
+// LogError writes an error message to logs/fablebound.log (see main.go)
 func (a *App) LogError(context string, errorStr string) {
 	logger.Log("ERROR", context, errorStr)
 }

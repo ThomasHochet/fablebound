@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"world-builder/internal/db"
+	"world-builder/internal/logger"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
@@ -13,6 +14,12 @@ import (
 var assets embed.FS
 
 func main() {
+	// Logs go to logs/fablebound.log, next to worldBuilder.db (both relative to
+	// the folder the app is started from: the project root with `wails3 dev`).
+	if err := logger.SetFile(filepath.Join("logs", "fablebound.log")); err != nil {
+		log.Printf("Logging to console only: %v", err)
+	}
+
 	database, err := db.InitDB("worldBuilder.db")
 	if err != nil {
 		log.Fatalf("Failed to initialize database: %v", err)

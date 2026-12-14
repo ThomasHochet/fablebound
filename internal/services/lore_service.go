@@ -137,7 +137,10 @@ func (s *LoreService) Update(lore models.Lore) (*models.Lore, error) {
 		return nil, fmt.Errorf("cannot update lore entry without a valid ID")
 	}
 
-	result := s.db.Save(&lore)
+	// Only write the columns the form edits. Save() would also write CharacterID
+	// (NULL when not sent: a backstory would become general lore) and CreatedAt
+	// (zero when not sent: the date is reset to year 0001).
+	result := s.db.Model(&lore).Select("Title", "Content", "CategoryID").Updates(&lore)
 	if result.Error != nil {
 		logger.LogError("LORE DB:Update", result.Error)
 		return nil, result.Error

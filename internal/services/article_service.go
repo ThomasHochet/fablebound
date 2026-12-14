@@ -83,12 +83,20 @@ func (s *ArticleService) Update(article models.Article) (*models.Article, error)
 		return nil, err
 	}
 
-	if err := s.db.Save(&article).Error; err != nil {
-		logger.LogError("ARTICLE DB:Update", err)
-		return nil, fmt.Errorf("Couldn't update article: %w", err)
+	// Only write the columns the form edits. Save() would write every column,
+	// including CreatedAt, which the frontend never sends (zero value = year 0001).
+	// With Select, listed fields are written even when empty (e.g. clearing Tags).
+	result := s.db.Model(&article).Select("Title", "Description", "Category", "Tags", "UpdatedAt").Updates(&article)
+
+	if result.Error != nil {
+		logger.LogError("ARTICLE DB:Update", result.Error)
+		return nil, fmt.Errorf("Couldn't update article: %w", result.Error)
+	}
+	if result.RowsAffected == 0 {
+		return nil, fmt.Errorf("Article #%d not found.", article.ID)
 	}
 
-	return &article, nil
+	return s.GetArticle(article.ID)
 }
 
 func (s *ArticleService) Delete(id int64) error {

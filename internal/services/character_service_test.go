@@ -3,13 +3,13 @@ package services_test
 import (
 	"fmt"
 	"testing"
-	"world-builder/internal/db"
 	"world-builder/internal/models"
 	"world-builder/internal/services"
+	"world-builder/internal/testutil"
 )
 
 func TestCharacterService_CreateAndGetByID_WithPreloadsAndAssociations(t *testing.T) {
-	database := db.SetupTestDB(t)
+	database := testutil.SetupTestDB(t)
 	charSvc := services.NewCharacterService(database)
 	lookupSvc := services.NewLookupService(database)
 	traitSvc := services.NewTraitService(database)
@@ -130,7 +130,7 @@ func TestCharacterService_CreateAndGetByID_WithPreloadsAndAssociations(t *testin
 }
 
 func TestCharacterService_GetByID_NotFound(t *testing.T) {
-	database := db.SetupTestDB(t)
+	database := testutil.SetupTestDB(t)
 	charSvc := services.NewCharacterService(database)
 
 	fetched, err := charSvc.GetByID(9999)
@@ -143,7 +143,7 @@ func TestCharacterService_GetByID_NotFound(t *testing.T) {
 }
 
 func TestCharacterService_GetAllCharacters_Limit(t *testing.T) {
-	database := db.SetupTestDB(t)
+	database := testutil.SetupTestDB(t)
 	charSvc := services.NewCharacterService(database)
 
 	for i := 1; i <= 3; i++ {
@@ -174,7 +174,7 @@ func TestCharacterService_GetAllCharacters_Limit(t *testing.T) {
 }
 
 func TestCharacterService_GetAllCharacterAsLookup(t *testing.T) {
-	database := db.SetupTestDB(t)
+	database := testutil.SetupTestDB(t)
 	charSvc := services.NewCharacterService(database)
 
 	_, err := charSvc.Create(models.Character{
@@ -212,7 +212,7 @@ func TestCharacterService_GetAllCharacterAsLookup(t *testing.T) {
 }
 
 func TestCharacterService_Update_ReplacesTraits(t *testing.T) {
-	database := db.SetupTestDB(t)
+	database := testutil.SetupTestDB(t)
 	charSvc := services.NewCharacterService(database)
 	traitSvc := services.NewTraitService(database)
 
@@ -249,7 +249,7 @@ func TestCharacterService_Update_ReplacesTraits(t *testing.T) {
 }
 
 func TestCharacterService_Delete_SuccessAndGuards(t *testing.T) {
-	database := db.SetupTestDB(t)
+	database := testutil.SetupTestDB(t)
 	charSvc := services.NewCharacterService(database)
 
 	if err := charSvc.Delete(0); err == nil {

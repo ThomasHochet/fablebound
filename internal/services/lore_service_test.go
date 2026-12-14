@@ -3,9 +3,9 @@ package services_test
 import (
 	"testing"
 	"time"
-	"world-builder/internal/db"
 	"world-builder/internal/models"
 	"world-builder/internal/services"
+	"world-builder/internal/testutil"
 )
 
 func seedLoreCategory(t *testing.T, loreService *services.LoreService, label string) *models.LoreCategory {
@@ -20,7 +20,7 @@ func seedLoreCategory(t *testing.T, loreService *services.LoreService, label str
 // --- LORE CATEGORY TESTS ---
 
 func TestLoreService_CategoryCRUD_AndBackstory(t *testing.T) {
-	database := db.SetupTestDB(t)
+	database := testutil.SetupTestDB(t)
 	loreService := services.NewLoreService(database)
 
 	// Empty list initially
@@ -85,7 +85,7 @@ func TestLoreService_CategoryCRUD_AndBackstory(t *testing.T) {
 // --- LORE ENTRY CRUD & QUERIES ---
 
 func TestLoreService_Create_RequiresCategoryID(t *testing.T) {
-	database := db.SetupTestDB(t)
+	database := testutil.SetupTestDB(t)
 	loreService := services.NewLoreService(database)
 
 	created, err := loreService.Create(models.Lore{
@@ -101,7 +101,7 @@ func TestLoreService_Create_RequiresCategoryID(t *testing.T) {
 }
 
 func TestLoreService_CreateAndGetByID_WithPreloads(t *testing.T) {
-	database := db.SetupTestDB(t)
+	database := testutil.SetupTestDB(t)
 	loreService := services.NewLoreService(database)
 
 	cat := seedLoreCategory(t, loreService, "Prophecy")
@@ -136,7 +136,7 @@ func TestLoreService_CreateAndGetByID_WithPreloads(t *testing.T) {
 }
 
 func TestLoreService_GetByID_NotFound(t *testing.T) {
-	database := db.SetupTestDB(t)
+	database := testutil.SetupTestDB(t)
 	loreService := services.NewLoreService(database)
 
 	fetched, err := loreService.GetByID(9999)
@@ -149,7 +149,7 @@ func TestLoreService_GetByID_NotFound(t *testing.T) {
 }
 
 func TestLoreService_Queries_CharacterCategoryAndGeneral(t *testing.T) {
-	database := db.SetupTestDB(t)
+	database := testutil.SetupTestDB(t)
 	loreService := services.NewLoreService(database)
 
 	catHistory := seedLoreCategory(t, loreService, "History")
@@ -232,7 +232,7 @@ func TestLoreService_Queries_CharacterCategoryAndGeneral(t *testing.T) {
 }
 
 func TestLoreService_UpdateAndDelete(t *testing.T) {
-	database := db.SetupTestDB(t)
+	database := testutil.SetupTestDB(t)
 	loreService := services.NewLoreService(database)
 
 	if _, err := loreService.Update(models.Lore{ID: 0, CategoryID: 1}); err == nil {
@@ -266,5 +266,58 @@ func TestLoreService_UpdateAndDelete(t *testing.T) {
 	}
 	if err := loreService.Delete(9999); err == nil {
 		t.Error("expected error deleting non-existent lore entry, got nil")
+	}
+}
+
+// Partial-payload tests: the forms never send created_at (nor character_id for lore).
+// Update must leave the fields it was not given untouched, and never insert.
+
+func TestLoreUpdate_PartialPayload_KeepsCharacterAndCreatedAt(t *testing.T) {
+	database := testutil.SetupTestDB(t)
+	svc := services.NewLoreService(database)
+
+	cat := seedLoreCategory(t, svc, "Backstory-test")
+	other := seedLoreCategory(t, svc, "Myth-test")
+
+	char := models.Character{Firstname: "Kraktar", Surname: "Greyshield"}
+	if err := database.Create(&char).Error; err != nil {
+		t.Fatalf("seed character failed: %v", err)
+	}
+
+	created, err := svc.Create(models.Lore{Title: "Youth", Content: "<p>old</p>", CategoryID: cat.ID, CharacterID: &char.ID})
+	if err != nil {
+		t.Fatalf("create failed: %v", err)
+	}
+	time.Sleep(5 * time.Millisecond)
+
+	// Same shape as LoreForm's payload: id, title, content, category_id only.
+	updated, err := svc.Update(models.Lore{ID: created.ID, Title: "Youth (edited)", Content: "<p>new</p>", CategoryID: other.ID})
+	if err != nil {
+		t.Fatalf("update failed: %v", err)
+	}
+
+	if updated.CharacterID == nil || *updated.CharacterID != char.ID {
+		t.Errorf("backstory got detached from its character: CharacterID = %v", updated.CharacterID)
+	}
+	if !updated.CreatedAt.Equal(created.CreatedAt) {
+		t.Errorf("CreatedAt changed: before %v, after %v", created.CreatedAt, updated.CreatedAt)
+	}
+	if updated.Title != "Youth (edited)" || updated.Content != "<p>new</p>" || updated.CategoryID != other.ID {
+		t.Errorf("edited fields not saved: %+v", updated)
+	}
+}
+
+func TestLoreUpdate_UnknownID_ReturnsErrorWithoutInserting(t *testing.T) {
+	database := testutil.SetupTestDB(t)
+	svc := services.NewLoreService(database)
+	cat := seedLoreCategory(t, svc, "Chronicle")
+
+	if _, err := svc.Update(models.Lore{ID: 4242, Title: "Ghost", CategoryID: cat.ID}); err == nil {
+		t.Error("expected not-found error, got nil")
+	}
+	var count int64
+	database.Model(&models.Lore{}).Count(&count)
+	if count != 0 {
+		t.Errorf("Update must not insert a row for an unknown ID, found %d rows", count)
 	}
 }

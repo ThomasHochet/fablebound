@@ -2,13 +2,13 @@ package services_test
 
 import (
 	"testing"
-	"world-builder/internal/db"
 	"world-builder/internal/models"
 	"world-builder/internal/services"
+	"world-builder/internal/testutil"
 )
 
 func TestRelationshipService_CreateAndGetByID_WithPreloads(t *testing.T) {
-	database := db.SetupTestDB(t)
+	database := testutil.SetupTestDB(t)
 	relService := services.NewRelationshipService(database)
 
 	sourceChar := models.Character{Firstname: "Aragorn", Surname: "Elessar"}
@@ -44,7 +44,7 @@ func TestRelationshipService_CreateAndGetByID_WithPreloads(t *testing.T) {
 }
 
 func TestRelationshipService_Create_RejectsSelfRelationship(t *testing.T) {
-	database := db.SetupTestDB(t)
+	database := testutil.SetupTestDB(t)
 	relService := services.NewRelationshipService(database)
 
 	created, err := relService.Create(models.Relationship{
@@ -60,7 +60,7 @@ func TestRelationshipService_Create_RejectsSelfRelationship(t *testing.T) {
 }
 
 func TestRelationshipService_GetByID_NotFound(t *testing.T) {
-	database := db.SetupTestDB(t)
+	database := testutil.SetupTestDB(t)
 	relService := services.NewRelationshipService(database)
 
 	fetched, err := relService.GetByID(9999)
@@ -73,7 +73,7 @@ func TestRelationshipService_GetByID_NotFound(t *testing.T) {
 }
 
 func TestRelationshipService_GetByCharacterID_SourceAndTarget(t *testing.T) {
-	database := db.SetupTestDB(t)
+	database := testutil.SetupTestDB(t)
 	relService := services.NewRelationshipService(database)
 
 	charA := models.Character{Firstname: "Frodo", Surname: "Baggins"}
@@ -128,7 +128,7 @@ func TestRelationshipService_GetByCharacterID_SourceAndTarget(t *testing.T) {
 }
 
 func TestRelationshipService_Update_SuccessAndGuards(t *testing.T) {
-	database := db.SetupTestDB(t)
+	database := testutil.SetupTestDB(t)
 	relService := services.NewRelationshipService(database)
 
 	if _, err := relService.Update(models.Relationship{ID: 0}); err == nil {
@@ -163,7 +163,7 @@ func TestRelationshipService_Update_SuccessAndGuards(t *testing.T) {
 }
 
 func TestRelationshipService_Delete_SuccessAndNotFound(t *testing.T) {
-	database := db.SetupTestDB(t)
+	database := testutil.SetupTestDB(t)
 	relService := services.NewRelationshipService(database)
 
 	char1 := models.Character{Firstname: "Gandalf", Surname: "Grey"}
